@@ -27,6 +27,19 @@ jobs:
           packages: platform-tools
       - name: Install SDK 36
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify compact reader audio controls
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s = Path('app/src/main/java/com/xalid/meditsinaproroka/nativeapp/Reader.kt').read_text(encoding='utf-8')
+          bar = s.split('private fun ReaderChapterSpeechBar(', 1)[1].split('private fun ReaderBlock(', 1)[0]
+          assert 'Бесплатный нейроголос' not in bar
+          assert 'containerColor = MaterialTheme.colorScheme.surfaceContainerHighest' in bar
+          assert 'contentColor = MaterialTheme.colorScheme.onSurface,' in bar
+          assert 'Text("RuVoice"' in bar
+          assert 'https://github.com/kost-t-human/ruvoice-tts/releases' in bar
+          assert 'active.play(chapter)' in bar and 'controller?.pause()' in bar
+          PY
       - name: Verify chapter speech tests
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Build R8-enabled performance release

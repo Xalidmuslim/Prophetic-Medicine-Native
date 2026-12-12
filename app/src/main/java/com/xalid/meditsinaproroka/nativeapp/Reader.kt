@@ -712,6 +712,10 @@ private fun ReaderChapterSpeechBar(
                         active.play(chapter)
                     }
                 },
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
                 contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
             ) {
                 Icon(
@@ -756,8 +760,15 @@ private fun ReaderChapterSpeechBar(
                             )
                         )
                     } catch (_: Exception) {
-                        Toast.makeText(context, "RuVoice не найден. Установите его APK.",
-                            Toast.LENGTH_LONG).show()
+                        try {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/kost-t-human/ruvoice-tts/releases"))
+                            )
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Не удалось открыть страницу голосового движка",
+                                Toast.LENGTH_LONG).show()
+                        }
                     }
                 },
                 contentPadding = PaddingValues(horizontal = 6.dp),
@@ -774,22 +785,6 @@ private fun ReaderChapterSpeechBar(
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
-        TextButton(
-            onClick = {
-                try {
-                    context.startActivity(
-                        Intent(Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/kost-t-human/ruvoice-tts/releases"))
-                    )
-                } catch (_: Exception) {
-                    Toast.makeText(context, "Не удалось открыть страницу голосового движка",
-                        Toast.LENGTH_LONG).show()
-                }
-            },
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-        ) {
-            Text("Бесплатный нейроголос RuVoice (установка)", fontSize = 11.sp)
         }
     }
 }
